@@ -52,6 +52,15 @@ class PredictRequest(BaseModel):
     end_date: str
     forecast_len: int = 30
 
+@app.get("/")
+def root():
+    return {
+        "status": "ok",
+        "service": "Stock Price Prediction API",
+        "health": "/api/health",
+        "docs": "/docs"
+    }
+
 @app.get("/api/health")
 def health_check():
     return {"status": "healthy", "timestamp": datetime.now().isoformat()}
