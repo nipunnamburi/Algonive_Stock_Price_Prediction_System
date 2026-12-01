@@ -10,8 +10,9 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-Inference-005CED?style=for-the-badge&logo=onnx&logoColor=white)](https://onnxruntime.ai/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Render](https://img.shields.io/badge/Live_Demo-Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)](https://stock-price-prediction-and-forecasting-nbtw.onrender.com/)
 
-[Features](#-key-features) •
+[Live Demo](https://stock-price-prediction-and-forecasting-nbtw.onrender.com/) • [Features](#-key-features) •
 [Architecture](#-system-architecture) •
 [Tech Stack](#-tech-stack) •
 [Quick Start](#-quick-start) •
@@ -254,7 +255,11 @@ Defined and trained in [`backend/notebooks/stock-market-analysis-prediction-usin
 
 ## ☁️ Deployment
 
-The application separates the Next.js frontend (root) and the Python FastAPI + ONNX Runtime backend (`backend/`) so they can be hosted using native Node.js and Python runtimes (e.g., on Render).
+- **Live Application:** [https://stock-price-prediction-and-forecasting-nbtw.onrender.com/](https://stock-price-prediction-and-forecasting-nbtw.onrender.com/)
+
+The application is deployed on **Render** as two native web services:
+1. **Backend (Python 3):** Runs FastAPI + ONNX Runtime from `backend/` (`uvicorn api.index:app --host 0.0.0.0 --port $PORT`).
+2. **Frontend (Node.js):** Runs Next.js from the repository root (`npm ci && npm run build` / `npm start`), proxying `/api/*` requests to the backend via `BACKEND_URL` in [`next.config.ts`](next.config.ts).
 
 ---
 
