@@ -10,7 +10,6 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-Inference-005CED?style=for-the-badge&logo=onnx&logoColor=white)](https://onnxruntime.ai/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Vercel](https://img.shields.io/badge/Vercel-Serverless_Ready-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vercel.com/)
 
 [Features](#-key-features) •
 [Architecture](#-system-architecture) •
@@ -26,7 +25,7 @@
 
 ## Overview
 
-**Stock Price Prediction System** bridges deep-learning time-series forecasting with modern serverless web engineering. Rather than shipping heavyweight TensorFlow binaries to production, the stacked **LSTM (Long Short-Term Memory)** network is trained offline and exported to **ONNX** (`lstm_model.onnx`), delivering low-latency CPU inference inside a FastAPI microservice that deploys seamlessly alongside a Next.js 16 App Router frontend on Vercel.
+**Stock Price Prediction System** bridges deep-learning time-series forecasting with modern full-stack web engineering. Rather than shipping heavyweight TensorFlow binaries to production, the stacked **LSTM (Long Short-Term Memory)** network is trained offline and exported to **ONNX** (`lstm_model.onnx`), delivering low-latency CPU inference inside a FastAPI microservice paired with a Next.js 16 App Router frontend.
 
 Users can explore historical OHLCV market data across **1,756+ local NSE equities**, **54 NSE market indices**, the **S&P 500**, or **any live global ticker via Yahoo Finance**, inspect real-time technical indicators, backtest model accuracy on a trailing holdout slice, and generate **7-, 30-, or 90-business-day autoregressive forecasts** with one-click CSV export.
 
@@ -64,7 +63,7 @@ flowchart LR
     end
 
     subgraph Routing["API Gateway / Rewrites"]
-        Proxy["Dev: next.config.ts -> :8000<br/>Prod: vercel.json -> Serverless"]
+        Proxy["next.config.ts -> FastAPI :8000"]
     end
 
     subgraph Backend["FastAPI Inference Service (backend/api/index.py)"]
@@ -100,7 +99,6 @@ flowchart LR
 | **API Framework** | FastAPI, Uvicorn, Pydantic | High-performance typed REST API & CORS middleware |
 | **ML Inference** | `onnxruntime` (`CPUExecutionProvider`), `scikit-learn`, `joblib` | Serverless LSTM inference & `MinMaxScaler` transforms |
 | **Data & Indicators** | `pandas`, `numpy`, `yfinance` | CSV normalization, live market fetch, SMA/EMA/RSI math |
-| **Deployment** | Vercel (`vercel.json`), Docker (`python:3.11-slim`) | Unified serverless hosting or containerized backend |
 
 ---
 
@@ -126,7 +124,6 @@ StockPricePredictionSystem/
 │   │   ├── data_loader.py               # Local CSV parser & yfinance fallback
 │   │   ├── predictor.py                 # ONNX Runtime session, multi-step forecast & metrics
 │   │   └── preprocessing.py             # SMA_20, SMA_50, EMA_20, and RSI_14 calculations
-│   ├── Dockerfile                       # Production Python 3.11 container image
 │   └── requirements.txt                 # Minimal inference dependencies (no TensorFlow)
 ├── public/                              # Static SVG assets
 ├── src/
@@ -134,10 +131,9 @@ StockPricePredictionSystem/
 │       ├── globals.css                  # Tailwind CSS v4 global styles
 │       ├── layout.tsx                   # Root layout & Geist typography
 │       └── page.tsx                     # Main dashboard, charts, controls & CSV export
-├── next.config.ts                       # Local dev proxy (/api/* -> 127.0.0.1:8000)
+├── next.config.ts                       # API proxy configuration
 ├── package.json                         # Frontend dependencies & scripts
-├── tsconfig.json                        # TypeScript compiler configuration
-└── vercel.json                          # Vercel production API rewrite rules
+└── tsconfig.json                        # TypeScript compiler configuration
 ```
 
 ---
@@ -179,14 +175,6 @@ npm run dev
 ```
 
 Open **[http://localhost:3000](http://localhost:3000)** in your browser. In development mode, [`next.config.ts`](next.config.ts) automatically proxies all `/api/*` requests to `http://127.0.0.1:8000/api/*`.
-
-### Optional: Run Backend via Docker
-
-```bash
-cd backend
-docker build -t stock-prediction-api .
-docker run -p 8000:8000 stock-prediction-api
-```
 
 ---
 
@@ -266,16 +254,7 @@ Defined and trained in [`backend/notebooks/stock-market-analysis-prediction-usin
 
 ## ☁️ Deployment
 
-This repository is pre-configured for **zero-config Vercel full-stack deployment**:
-
-1. [`vercel.json`](vercel.json) routes all `/api/(.*)` traffic directly to the Python FastAPI entry point at [`backend/api/index.py`](backend/api/index.py).
-2. `backend/requirements.txt` installs `onnxruntime` instead of full TensorFlow, keeping the Python serverless bundle lightweight and fast to cold-start.
-3. Alternatively, deploy the frontend to Vercel and host `backend/Dockerfile` on any container platform (Render, Railway, Fly.io, AWS ECS) by pointing Next.js API rewrites to your backend URL.
-
-```bash
-# Deploy via Vercel CLI
-npx vercel --prod
-```
+The application separates the Next.js frontend (root) and the Python FastAPI + ONNX Runtime backend (`backend/`) so they can be hosted using native Node.js and Python runtimes (e.g., on Render).
 
 ---
 

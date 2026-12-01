@@ -26,7 +26,6 @@ notebooks/
 .env*.local
 
 # Others
-.vercel
 .agents/
 .claude/
 .gemini/

@@ -419,12 +419,12 @@ export default function Home() {
             <h1 className="text-xl font-bold tracking-tight bg-gradient-to-r from-slate-100 to-slate-400 bg-clip-text text-transparent">
               Stock Prediction Engine
             </h1>
-            <p className="text-xs text-slate-400">Next.js & LSTM serverless inference app</p>
+            <p className="text-xs text-slate-400">Next.js &amp; ONNX LSTM inference app</p>
           </div>
         </div>
         <div className="text-xs text-slate-500 flex items-center gap-2 bg-slate-950 px-3 py-1.5 rounded-full border border-slate-800">
           <Globe className="h-3.5 w-3.5" />
-          Vercel Serverless Ready
+          ONNX Runtime Inference
         </div>
       </header>
 
